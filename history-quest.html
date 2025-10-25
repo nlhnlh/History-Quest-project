@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History Quest - Choose Your Adventure</title>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rye&family=Cinzel:wght@400;600;700&family=Lora:wght@400;500;600&display=swap');
+
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Lora', serif;
+background: linear-gradient(135deg, #3d5a6c 0%, #4a6b7c 100%);
+min-height: 100vh;
+color: #2c1810;
+position: relative;
+}
+
+body::before {
+content: '';
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-image:
+linear-gradient(rgba(61, 90, 108, 0.85), rgba(61, 90, 108, 0.85)),
+url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><path d="M100,200 Q200,150 300,200 T500,200 T700,200 T900,200 T1100,200" fill="none" stroke="%23ffffff" stroke-width="0.5" opacity="0.2"/><path d="M100,300 Q200,250 300,300 T500,300 T700,300 T900,300 T1100,300" fill="none" stroke="%23ffffff" stroke-width="0.5" opacity="0.2"/><path d="M100,400 Q200,350 300,400 T500,400 T700,400 T900,400 T1100,400" fill="none" stroke="%23ffffff" stroke-width="0.5" opacity="0.2"/><circle cx="200" cy="300" r="3" fill="%23ffffff" opacity="0.3"/><circle cx="400" cy="250" r="3" fill="%23ffffff" opacity="0.3"/><circle cx="600" cy="400" r="3" fill="%23ffffff" opacity="0.3"/><circle cx="800" cy="350" r="3" fill="%23ffffff" opacity="0.3"/><text x="200" y="320" font-family="serif" font-size="10" fill="%23ffffff" opacity="0.4">Americas</text><text x="600" y="370" font-family="serif" font-size="10" fill="%23ffffff" opacity="0.4">Europe</text><text x="900" y="320" font-family="serif" font-size="10" fill="%23ffffff" opacity="0.4">Asia</text></svg>');
+background-size: cover;
+background-position: center;
+pointer-events: none;
+z-index: 0;
+}
+
+.app-container {
+max-width: 1200px;
+margin: 0 auto;
+padding: 20px;
+position: relative;
+z-index: 1;
+}
+
+.header {
+text-align: center;
+padding: 30px 20px;
+margin-bottom: 30px;
+position: relative;
+}
+
+.wooden-sign {
+background: linear-gradient(135deg, #6b4423 0%, #8b5a3c 50%, #6b4423 100%);
+padding: 25px 50px;
+border-radius: 15px;
+display: inline-block;
+box-shadow:
+0 10px 30px rgba(0,0,0,0.5),
+inset 0 2px 0 rgba(255,255,255,0.1),
+inset 0 -2px 5px rgba(0,0,0,0.3);
+border: 4px solid #4a2f1a;
+position: relative;
+}
+
+.wooden-sign::before,
+.wooden-sign::after {
+content: '';
+position: absolute;
+width: 20px;
+height: 20px;
+background: #3d2416;
+border-radius: 50%;
+box-shadow: inset 0 2px 3px rgba(0,0,0,0.5);
+}
+
+.wooden-sign::before {
+top: 10px;
+left: 15px;
+}
+
+.wooden-sign::after {
+top: 10px;
+right: 15px;
+}
+
+.header h1 {
+font-family: 'Rye', serif;
+font-size: 3.5em;
+color: #f4e4bc;
+text-shadow:
+3px 3px 0px #2c1810,
+5px 5px 10px rgba(0,0,0,0.5);
+letter-spacing: 3px;
+margin: 0;
+}
+
+.header p {
+font-family: 'Cinzel', serif;
+font-size: 1.1em;
+color: #d4c4a0;
+margin-top: 10px;
+text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.nav-tabs {
+display: flex;
+gap: 15px;
+margin-bottom: 30px;
+flex-wrap: wrap;
+justify-content: center;
+}
+
+.nav-tab {
+flex: 1;
+min-width: 200px;
+padding: 18px 35px;
+background: linear-gradient(135deg, #8b5a3c 0%, #6b4423 100%);
+border: 3px solid #4a2f1a;
+border-radius: 12px;
+font-family: 'Cinzel', serif;
+font-size: 1.2em;
+font-weight: 600;
+color: #f4e4bc;
+cursor: pointer;
+transition: all 0.3s;
+box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+text-shadow: 2px 2px 3px rgba(0,0,0,0.5);
+position: relative;
+}
+
+.nav-tab::before {
+content: '';
+position: absolute;
+top: 8px;
+left: 8px;
+right: 8px;
+bottom: 8px;
+border: 1px solid rgba(244, 228, 188, 0.3);
+border-radius: 8px;
+pointer-events: none;
+}
+
+.nav-tab:hover {
+transform: translateY(-3px);
+box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+background: linear-gradient(135deg, #9b6a4c 0%, #7b5433 100%);
+}
+
+.nav-tab.active {
+background: linear-gradient(135deg, #a85d3a 0%, #8b4423 100%);
+border-color: #6b3418;
+box-shadow:
+0 8px 20px rgba(0,0,0,0.5),
+inset 0 2px 5px rgba(0,0,0,0.3);
+}
+
+.content-card {
+background: linear-gradient(135deg, #f4e4bc 0%, #e8d4a4 100%);
+border-radius: 20px;
+padding: 40px;
+box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+border: 5px solid #8b5a3c;
+position: relative;
+}
+
+.content-card::before {
+content: '';
+position: absolute;
+top: 10px;
+left: 10px;
+right: 10px;
+bottom: 10px;
+border: 2px solid rgba(139, 90, 60, 0.3);
+border-radius: 15px;
+pointer-events: none;
+}
+
+/* Parchment texture */
+.parchment-bg {
+background-image:
+repeating-linear-gradient(
+0deg,
+transparent,
+transparent 2px,
+rgba(139, 90, 60, 0.03) 2px,
+rgba(139, 90, 60, 0.03) 4px
+);
+}
+
+.lesson-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 25px;
+margin-top: 30px;
+position: relative;
+padding: 60px 20px;
+}
+
+.lesson-grid::before {
+content: '';
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+width: 100%;
+height: 100%;
+background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDUwMCI+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIxIiBvcGFjaXR5PSIwLjMiPgogICAgPCEtLSBOb3J0aCBBbWVyaWNhIC0tPgogICAgPHBhdGggZD0iTTE1MCwxMjAgTDE4MCwxMDAgTDIyMCwxMDUgTDI1MCw5NSBMMjgwLDEwMCBMMzAwLDExNSBMMzIwLDEzNSBMMzQwLDE1NSBMMzUwLDE3NSBMMzYwLDE5NSBMMzU1LDIxNSBMMzQ1LDIzNSBMMzI1LDI1MCBMMzA1LDI2MCBMMjg1LDI2OCBMMjY1LDI3NSBMMjQ1LDI4MCBMMjI1LDI3OCBMMjA1LDI3MCBMMTg1LDI2MCBMMTY1LDI0OCBMMTUwLDIzNSBMMTQyLDIxNSBMMTQwLDE5NSBMMTQyLDE3NSBMMTQ1LDE1NSBMMTQ4LDEzNSBaIi8+CiAgICA8cGF0aCBkPSJNMjAwLDE0NSBMMjE1LDE0MCBMMjMwLDE0MiBMMjQ1LDE0OCBMMjU1LDE1OCBMMjYwLDE3MiBMMjU4LDE4NiBMMjUwLDE5OCBMMjM4LDIwNiBMMjI0LDIxMCBMMjEwLDIwOCBMMTk4LDIwMCBMMTkwLDE4OCBMMTg4LDE3NCBMMTkyLDE2MCBaIi8+CiAgICAKICAgIDwhLS0gQ2VudHJhbCBBbWVyaWNhIC0tPgogICAgPHBhdGggZD0iTTI4MCwyODAgTDI5MCwyODUgTDI5NSwyOTIgTDI5OCwzMDAgTDMwMCwzMTAgTDI5OCwzMTggTDI5MiwzMjUgTDI4NCwzMjggTDI3NiwzMjYgTDI3MCwzMjAgTDI2OCwzMTIgTDI3MCwzMDQgTDI3NSwyOTYgWiIvPgogICAgCiAgICA8IS0tIFNvdXRoIEFtZXJpY2EgLS0+CiAgICA8cGF0aCBkPSJNMjkwLDMzMCBMMzA1LDMzNSBMMzE4LDM0NSBMMzI4LDM2MCBMMzM1LDM4MCBMMzM4LDQwNSBMMzM2LDQzMCBMMzI4LDQ1NSBMMzE1LDQ3NSBMMjk4LDQ4OCBMMjgwLDQ5NSBMMjYyLDQ5NSBMMjQ1LDQ4OCBMMjMyLDQ3NSBMMjI0LDQ1OCBMMjIwLDQzOCBMMjIyLDQxOCBMMjI4LDM5OCBMMjM4LDM3OCBMMjUyLDM2MCBMMjY4LDM0NSBaIi8+CiAgICAKICAgIDwhLS0gR3JlZW5sYW5kIC0tPgogICAgPHBhdGggZD0iTTM4MCw0NSBMNDAwLDQyIEw0MjAsNDUgTDQzNSw1MiBMNDQ1LDY1IEw0NDgsODIgTDQ0NSw5OCBMNDM1LDExMCBMNDIwLDExOCBMNDAyLDEyMCBMMzg1LDExNSBMMzcyLDEwNSBMMzY1LDkwIEwzNjUsNzMgTDM3Miw1OCBaIi8+CiAgICAKICAgIDwhLS0gRXVyb3BlIC0tPgogICAgPHBhdGggZD0iTTQ4MCwxMTUgTDQ5NSwxMTAgTDUxMiwxMTIgTDUyOCwxMTggTDU0MiwxMjggTDU1MiwxNDIgTDU1OCwxNTggTDU2MCwxNzUgTDU1NiwxOTAgTDU0OCwyMDIgTDUzNiwyMTAgTDUyMiwyMTUgTDUwNiwyMTYgTDQ5MiwyMTIgTDQ4MCwyMDQgTDQ3MiwxOTIgTDQ2OCwxNzggTDQ2OCwxNjMgTDQ3MiwxNDggTDQ3NiwxMzIgWiIvPgogICAgCiAgICA8IS0tIFNjYW5kaW5hdmlhIC0tPgogICAgPHBhdGggZD0iTTUxMCw4MCBMNTIwLDc1IEw1MzIsNzUgTDU0Miw4MCBMNTQ4LDkwIEw1NTAsMTAyIEw1NDYsMTE1IEw1MzgsMTI1IEw1MjgsMTMwIEw1MTgsMTI4IEw1MTAsMTIwIEw1MDUsMTA4IEw1MDUsOTUgWiIvPgogICAgCiAgICA8IS0tIEFmcmljYSAtLT4KICAgIDxwYXRoIGQ9Ik00OTAsMjIwIEw1MTAsMjE4IEw1MzAsMjIyIEw1NDgsMjMwIEw1NjUsMjQyIEw1NzgsMjU4IEw1ODgsMjc4IEw1OTUsMzAyIEw1OTgsMzI4IEw1OTYsMzU1IEw1OTAsMzgyIEw1ODAsNDA4IEw1NjYsNDMyIEw1NDgsNDUyIEw1MjgsNDY1IEw1MDYsNDcyIEw0ODQsNDcyIEw0NjQsNDY1IEw0NDgsNDUyIEw0MzYsNDM1IEw0MjgsNDE1IEw0MjQsMzkyIEw0MjQsMzY4IEw0MjgsMzQ0IEw0MzYsMzIwIEw0NDgsMjk2IEw0NjIsMjc0IEw0NzgsMjU0IFoiLz4KICAgIAogICAgPCEtLSBNaWRkbGUgRWFzdCAtLT4KICAgIDxwYXRoIGQ9Ik01NjAsMTg1IEw1NzUsMTgyIEw1OTAsMTg1IEw2MDIsMTkyIEw2MTAsMjAyIEw2MTQsMjE1IEw2MTIsMjI4IEw2MDUsMjM4IEw1OTUsMjQ1IEw1ODMsMjQ4IEw1NzAsMjQ2IEw1NjAsMjM4IEw1NTQsMjI2IEw1NTIsMjEzIEw1NTUsMjAwIFoiLz4KICAgIAogICAgPCEtLSBBc2lhIC0tPgogICAgPHBhdGggZD0iTTYyMCwxMDAgTDY1MCw5NSBMNjgwLDk4IEw3MTAsMTA1IEw3NDAsMTE1IEw3NzAsMTI4IEw3OTUsMTQ1IEw4MTUsMTY1IEw4MzAsMTg4IEw4MzgsMjEyIEw4NDAsMjM4IEw4MzUsMjYyIEw4MjUsMjg1IEw4MTAsMzA1IEw3OTAsMzIyIEw3NjgsMzM1IEw3NDUsMzQzIEw3MjIsMzQ2IEw3MDAsMzQ0IEw2NzgsMzM4IEw2NTgsMzI4IEw2NDIsMzE1IEw2MzAsMjk4IEw2MjIsMjc4IEw2MTgsMjU1IEw2MTgsMjMwIEw2MjAsMjA1IEw2MjIsMTgwIFoiLz4KICAgIAogICAgPCEtLSBJbmRpYSAtLT4KICAgIDxwYXRoIGQ9Ik02NzAsMjQwIEw2ODUsMjM4IEw2OTgsMjQyIEw3MDgsMjUwIEw3MTUsMjYyIEw3MTgsMjc4IEw3MTYsMjk1IEw3MTAsMzEwIEw3MDAsMzIyIEw2ODgsMzMwIEw2NzUsMzMzIEw2NjMsMzMwIEw2NTQsMzIyIEw2NDgsMzEwIEw2NDUsMjk1IEw2NDYsMjgwIEw2NTAsMjY1IEw2NTgsMjUyIFoiLz4KICAgIAogICAgPCEtLSBTb3V0aGVhc3QgQXNpYSAtLT4KICAgIDxwYXRoIGQ9Ik03MzAsMzEwIEw3NDUsMzA4IEw3NTgsMzEyIEw3NjgsMzIwIEw3NzUsMzMyIEw3NzgsMzQ2IEw3NzUsMzU4IEw3NjgsMzY4IEw3NTgsMzc0IEw3NDYsMzc2IEw3MzUsMzczIEw3MjYsMzY2IEw3MjAsMzU2IEw3MTgsMzQ0IEw3MjAsMzMyIFoiLz4KICAgIAogICAgPCEtLSBKYXBhbiAtLT4KICAgIDxwYXRoIGQ9Ik04NTAsMTcwIEw4NTgsMTY4IEw4NjYsMTcwIEw4NzIsMTc2IEw4NzUsMTg1IEw4NzUsMTk1IEw4NzIsMjA1IEw4NjYsMjEyIEw4NTgsMjE2IEw4NTAsMjE2IEw4NDMsMjEyIEw4MzgsMjA0IEw4MzYsMTk1IEw4MzgsMTg1IEw4NDMsMTc3IFoiLz4KICAgIAogICAgPCEtLSBBdXN0cmFsaWEgLS0+CiAgICA8cGF0aCBkPSJNNzgwLDM3MCBMODA1LDM2OCBMODI4LDM3MiBMODQ4LDM4MiBMODY1LDM5OCBMODc4LDQxOCBMODg1LDQ0MiBMODg1LDQ2NSBMODc4LDQ4NSBMODY1LDUwMCBMODQ1LDUxMCBMODIyLDUxNSBMNzk4LDUxNSBMNzc1LDUxMCBMNzU1LDUwMCBMNzQwLDQ4NSBMNzMwLDQ2NSBMNzI1LDQ0MiBMNzI1LDQyMCBMNzMyLDM5OCBMNzQ1LDM4MiBMNzYyLDM3MiBaIi8+CiAgICAKICAgIDwhLS0gTmV3IFplYWxhbmQgLS0+CiAgICA8cGF0aCBkPSJNOTAwLDQ1MCBMOTA4LDQ0OCBMOTE1LDQ1MCBMOTIwLDQ1NiBMOTIyLDQ2NSBMOTIwLDQ3NSBMOTE1LDQ4MiBMOTA4LDQ4NiBMOTAwLDQ4NiBMODkzLDQ4MiBMODg4LDQ3NSBMODg2LDQ2NSBMODg4LDQ1NiBaIi8+CiAgICA8cGF0aCBkPSJNODk1LDQ5NSBMOTAyLDQ5MyBMOTA4LDQ5NSBMOTEyLDUwMCBMOTE0LDUwOCBMOTEyLDUxNiBMOTA4LDUyMiBMOTAyLDUyNSBMODk1LDUyNSBMODg5LDUyMiBMODg1LDUxNiBMODgzLDUwOCBMODg1LDUwMCBaIi8+CiAgICAKICAgIDwhLS0gQW50YXJjdGljYSAoYm90dG9tIGVkZ2UpIC0tPgogICAgPHBhdGggZD0iTTEwMCw0ODUgTDIwMCw0OTAgTDMwMCw0OTIgTDQwMCw0OTMgTDUwMCw0OTMgTDYwMCw0OTIgTDcwMCw0OTAgTDgwMCw0ODggTDkwMCw0ODUiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNSIvPgogIDwvZz4KPC9zdmc+Cg==');
+background-size: contain;
+background-repeat: no-repeat;
+background-position: center;
+pointer-events: none;
+z-index: 0;
+opacity: 0.7;
+}
+
+.lesson-card {
+background: linear-gradient(135deg, #3d5a6c 0%, #2d4a5c 100%);
+color: #f4e4bc;
+padding: 35px 25px;
+border-radius: 20px;
+cursor: pointer;
+transition: all 0.3s;
+box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+border: 4px solid #4a6b7c;
+position: relative;
+overflow: hidden;
+z-index: 1;
+}
+
+.lesson-card::before {
+content: '';
+position: absolute;
+top: -50%;
+left: -50%;
+width: 200%;
+height: 200%;
+background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+opacity: 0;
+transition: opacity 0.3s;
+}
+
+.lesson-card:hover::before {
+opacity: 1;
+}
+
+.lesson-card:hover {
+transform: translateY(-8px) scale(1.02);
+box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+border-color: #5a7b8c;
+}
+
+.lesson-card h3 {
+font-family: 'Cinzel', serif;
+font-size: 1.6em;
+margin-bottom: 15px;
+text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.lesson-card p {
+opacity: 0.9;
+line-height: 1.6;
+}
+
+.quiz-container {
+max-width: 850px;
+margin: 0 auto;
+}
+
+.level-header {
+background: linear-gradient(135deg, #8b4423 0%, #6b3418 100%);
+color: #f4e4bc;
+padding: 35px;
+border-radius: 15px;
+margin-bottom: 30px;
+text-align: center;
+border: 4px solid #4a2f1a;
+box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+.level-header h2 {
+font-family: 'Cinzel', serif;
+font-size: 2.2em;
+margin-bottom: 10px;
+text-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+}
+
+.level-header p {
+font-family: 'Cinzel', serif;
+font-size: 1.1em;
+opacity: 0.9;
+}
+
+.character-intro {
+background: linear-gradient(135deg, #fffaf0 0%, #f4e4bc 100%);
+padding: 25px;
+border-radius: 12px;
+margin-bottom: 25px;
+border-left: 6px solid #8b5a3c;
+box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.character-intro h3 {
+font-family: 'Cinzel', serif;
+color: #6b4423;
+margin-bottom: 12px;
+font-size: 1.4em;
+}
+
+.character-intro strong {
+color: #8b4423;
+}
+
+.question-card {
+background: linear-gradient(135deg, #fffaf0 0%, #f4e4bc 100%);
+padding: 30px;
+border-radius: 15px;
+margin-bottom: 20px;
+box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+border: 3px solid #d4c4a0;
+}
+
+.question-card h3 {
+font-family: 'Cinzel', serif;
+font-size: 1.4em;
+margin-bottom: 25px;
+color: #2c1810;
+line-height: 1.5;
+}
+
+.answer-options {
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+
+.answer-btn {
+padding: 22px;
+background: linear-gradient(135deg, #ffffff 0%, #f9f4e8 100%);
+border: 3px solid #c4b49a;
+border-radius: 12px;
+font-size: 1.05em;
+text-align: left;
+cursor: pointer;
+transition: all 0.3s;
+font-family: 'Lora', serif;
+color: #2c1810;
+box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+position: relative;
+}
+
+.answer-btn:hover {
+border-color: #8b5a3c;
+background: linear-gradient(135deg, #fffaf0 0%, #f4e4bc 100%);
+transform: translateX(8px);
+box-shadow: 0 5px 12px rgba(0,0,0,0.25);
+}
+
+.answer-btn.correct {
+background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+border-color: #28a745;
+box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+.answer-btn.incorrect {
+background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+border-color: #dc3545;
+box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+}
+
+.feedback {
+margin-top: 25px;
+padding: 22px;
+border-radius: 12px;
+font-weight: 600;
+text-align: center;
+animation: slideIn 0.4s;
+font-family: 'Cinzel', serif;
+font-size: 1.2em;
+}
+
+.feedback.correct {
+background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+color: #155724;
+border: 3px solid #28a745;
+box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+.feedback.incorrect {
+background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+color: #721c24;
+border: 3px solid #dc3545;
+box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+}
+
+@keyframes slideIn {
+from {
+opacity: 0;
+transform: translateY(-15px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+.score-display {
+position: fixed;
+top: 20px;
+right: 20px;
+background: linear-gradient(135deg, #8b5a3c 0%, #6b4423 100%);
+padding: 22px 35px;
+border-radius: 15px;
+box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+font-family: 'Cinzel', serif;
+font-size: 1.3em;
+font-weight: 700;
+color: #f4e4bc;
+z-index: 1000;
+border: 3px solid #4a2f1a;
+text-shadow: 2px 2px 3px rgba(0,0,0,0.5);
+}
+
+.next-btn, .generate-btn {
+margin-top: 25px;
+padding: 18px 45px;
+background: linear-gradient(135deg, #a85d3a 0%, #8b4423 100%);
+color: #f4e4bc;
+border: 3px solid #6b3418;
+border-radius: 12px;
+font-family: 'Cinzel', serif;
+font-size: 1.2em;
+font-weight: 700;
+cursor: pointer;
+transition: all 0.3s;
+display: block;
+margin-left: auto;
+margin-right: auto;
+box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+text-shadow: 2px 2px 3px rgba(0,0,0,0.5);
+}
+
+.next-btn:hover:not(:disabled), .generate-btn:hover:not(:disabled) {
+transform: scale(1.05) translateY(-2px);
+box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+background: linear-gradient(135deg, #b86d4a 0%, #9b5433 100%);
+}
+
+.next-btn:disabled, .generate-btn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+
+.completion-card {
+background: linear-gradient(135deg, #8b4423 0%, #6b3418 100%);
+color: #f4e4bc;
+padding: 60px 40px;
+border-radius: 20px;
+text-align: center;
+border: 5px solid #4a2f1a;
+box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+}
+
+.completion-card h2 {
+font-family: 'Rye', serif;
+font-size: 3em;
+margin-bottom: 25px;
+text-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+}
+
+.completion-card .final-score {
+font-family: 'Cinzel', serif;
+font-size: 3.5em;
+margin: 25px 0;
+text-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+}
+
+.ai-generator {
+max-width: 900px;
+margin: 0 auto;
+}
+
+.input-group {
+margin-bottom: 25px;
+}
+
+.input-group label {
+display: block;
+font-family: 'Cinzel', serif;
+font-weight: 600;
+margin-bottom: 12px;
+color: #2c1810;
+font-size: 1.1em;
+}
+
+.input-group input,
+.input-group textarea {
+width: 100%;
+padding: 15px;
+border: 3px solid #c4b49a;
+border-radius: 10px;
+font-size: 1em;
+font-family: 'Lora', serif;
+background: linear-gradient(135deg, #ffffff 0%, #f9f4e8 100%);
+color: #2c1810;
+}
+
+.input-group textarea {
+min-height: 150px;
+resize: vertical;
+}
+
+.input-group input[type="password"] {
+font-family: monospace;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+outline: none;
+border-color: #8b5a3c;
+box-shadow: 0 0 10px rgba(139, 90, 60, 0.3);
+}
+
+.ai-output {
+margin-top: 30px;
+padding: 30px;
+background: linear-gradient(135deg, #fffaf0 0%, #f4e4bc 100%);
+border-radius: 15px;
+border: 3px solid #8b5a3c;
+white-space: pre-wrap;
+line-height: 1.8;
+max-height: 600px;
+overflow-y: auto;
+box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+.back-btn {
+padding: 12px 25px;
+background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+color: #f4e4bc;
+border: 2px solid #495057;
+border-radius: 10px;
+cursor: pointer;
+margin-bottom: 20px;
+font-family: 'Cinzel', serif;
+font-weight: 600;
+box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+transition: all 0.3s;
+}
+
+.back-btn:hover {
+background: linear-gradient(135deg, #7c858d 0%, #6a7278 100%);
+transform: translateY(-2px);
+box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+}
+
+.sources-section {
+margin-top: 30px;
+padding: 25px;
+background: linear-gradient(135deg, #e7f3ff 0%, #d0e7ff 100%);
+border-radius: 12px;
+border-left: 6px solid #3d5a6c;
+box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.sources-section h4 {
+font-family: 'Cinzel', serif;
+color: #2d4a5c;
+margin-bottom: 15px;
+font-size: 1.3em;
+}
+
+.sources-section ul {
+list-style-position: inside;
+line-height: 1.8;
+color: #2c1810;
+}
+
+.historical-context {
+margin-top: 25px;
+padding: 25px;
+background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+border-radius: 12px;
+border-left: 6px solid #d4a417;
+box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.historical-context h4 {
+font-family: 'Cinzel', serif;
+color: #856404;
+margin-bottom: 12px;
+font-size: 1.3em;
+}
+
+.api-key-section {
+background: linear-gradient(135deg, #e7f3ff 0%, #d0e7ff 100%);
+padding: 25px;
+border-radius: 12px;
+margin-bottom: 30px;
+border-left: 6px solid #3d5a6c;
+box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.api-key-section h3 {
+font-family: 'Cinzel', serif;
+color: #2d4a5c;
+margin-bottom: 15px;
+font-size: 1.4em;
+}
+
+.loading-spinner {
+text-align: center;
+padding: 40px;
+}
+
+.spinner {
+border: 4px solid #f4e4bc;
+border-top: 4px solid #8b5a3c;
+border-radius: 50%;
+width: 60px;
+height: 60px;
+animation: spin 1s linear infinite;
+margin: 0 auto 20px;
+}
+
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+
+.info-box {
+background: linear-gradient(135deg, #fffaf0 0%, #f4e4bc 100%);
+padding: 25px;
+border-radius: 12px;
+margin-top: 25px;
+border: 3px solid #8b5a3c;
+box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.info-box h4 {
+font-family: 'Cinzel', serif;
+color: #6b4423;
+margin-bottom: 15px;
+font-size: 1.3em;
+}
+
+.info-box ol, .info-box ul {
+padding-left: 25px;
+line-height: 2;
+color: #2c1810;
+}
+
+.info-box a {
+color: #8b4423;
+font-weight: bold;
+text-decoration: none;
+}
+
+.info-box a:hover {
+text-decoration: underline;
+}
+
+/* Age badge */
+.age-badge {
+position: absolute;
+bottom: 20px;
+right: 20px;
+background: linear-gradient(135deg, #8b5a3c 0%, #6b4423 100%);
+padding: 10px 20px;
+border-radius: 10px;
+border: 2px solid #4a2f1a;
+font-family: 'Cinzel', serif;
+font-weight: 600;
+color: #f4e4bc;
+font-size: 0.95em;
+box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+}
+
+@media (max-width: 768px) {
+.header h1 {
+font-size: 2.5em;
+}
+
+.lesson-grid {
+grid-template-columns: 1fr;
+}
+
+.score-display {
+position: static;
+margin: 0 auto 20px;
+display: table;
+}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+// American Revolution Lesson Data
+const americanRevolutionLesson = {
+title: "How the American Revolution Began",
+levels: [
+{
+id: 1,
+title: "🗽 Level 1: The Spark of Taxation (1765)",
+character: "a Colonial Merchant in Philadelphia",
+characterIntro: "You are a Colonial Merchant in Philadelphia. Your shop sells newspapers, legal documents, and playing cards - all of which will now require expensive tax stamps. The British Parliament has just passed the Stamp Act without consulting any colonial representatives.",
+question: "The British Parliament passes the Stamp Act, a direct tax on all printed goods. As a colonist, what is your primary and most significant objection to this new law?",
+options: [
+{
+text: "A) It is 'taxation without representation,' as you have no elected representatives in Parliament.",
+correct: true,
+explanation: "Correct! The core legal and philosophical argument that united the colonies was that they were being taxed by a Parliament in which they had no representation."
+},
+{
+text: "B) The tax is simply too expensive and will bankrupt your business overnight.",
+correct: false,
+explanation: "While the cost was a concern, the principle of being taxed without consent was paramount. The constitutional issue mattered more than the economic burden."
+},
+{
+text: "C) It unfairly targets only American colonists, while all British citizens are exempt from such taxes.",
+correct: false,
+explanation: "British citizens paid other taxes, but the Stamp Act was specific to the colonies to cover war debt. The key issue was the lack of colonial representation, not exemption of British citizens."
+}
+],
+sources: [
+"Library of Congress - The Stamp Act (March 22, 1765)",
+"National Archives - Resolutions of the Stamp Act Congress (October 19, 1765)"
+]
+},
+{
+id: 2,
+title: "☕ Level 2: The Escalation of Protest (1770)",
+character: "a common laborer in Boston",
+characterIntro: "You are a common laborer in Boston. British soldiers, called 'redcoats,' have been stationed in your city for two years now. Tensions run high every day as soldiers compete for the same jobs you need to feed your family. Tonight, an angry crowd has gathered near the Custom House.",
+question: "Tensions between Bostonians and British soldiers boil over into a deadly street confrontation. Which pivotal event is this, dramatically increasing colonial outrage against British authority?",
+options: [
+{
+text: "A) The Battle of Lexington and Concord, where colonial militias fought British regulars.",
+correct: false,
+explanation: "This was the actual start of military conflict in 1775, not the 1770 event. Lexington and Concord came five years after the street confrontation."
+},
+{
+text: "B) The burning of the Gaspee, a British customs ship, by angry colonists.",
+correct: false,
+explanation: "This did happen in 1772, but it was a ship burning in Rhode Island, not a street confrontation in Boston with soldier casualties."
+},
+{
+text: "C) The Boston Massacre, where British soldiers fired into an unarmed crowd, killing several colonists.",
+correct: true,
+explanation: "Correct! The Boston Massacre on March 5, 1770, was a widely propagandized event where British soldiers killed five colonists, rallying Patriot sentiment throughout the colonies."
+}
+],
+sources: [
+"Library of Congress - The Boston Massacre (March 5, 1770)",
+"Paul Revere's famous engraving of the Boston Massacre"
+]
+},
+{
+id: 3,
+title: "🌊 Level 3: The Act of Defiance (1773)",
+character: "a Patriot organizer (Son of Liberty) in Boston",
+characterIntro: "You are a Patriot organizer and member of the Sons of Liberty in Boston. Parliament has passed the Tea Act, giving the British East India Company a monopoly on tea sales in the colonies. This isn't just about tea - it's about Parliament's right to tax you without your consent. Tonight, you and dozens of fellow Patriots are meeting at the Old South Meeting House to plan your response.",
+question: "Parliament passes the Tea Act, giving the East India Company a monopoly on tea sales. In a daring act of resistance, you and other Patriots decide to protest by destroying valuable property. What do you factually do?",
+options: [
+{
+text: "A) Boycott all British goods, refusing to purchase any imported items.",
+correct: false,
+explanation: "While boycotts were a common and effective tactic throughout the colonial period, this question refers to a specific act of property destruction in response to the Tea Act."
+},
+{
+text: "B) Disguise yourselves as Native Americans and dump crates of tea into Boston Harbor.",
+correct: true,
+explanation: "Correct! The iconic Boston Tea Party on December 16, 1773, involved colonists disguised as Mohawk Indians who boarded ships and dumped 342 chests of tea into the harbor - a direct challenge to British authority."
+},
+{
+text: "C) Seize the local British customs house and declare Boston an independent city.",
+correct: false,
+explanation: "This much more aggressive act of rebellion didn't happen at this stage. The colonies weren't ready for outright independence in 1773."
+}
+],
+sources: [
+"Massachusetts Historical Society - The Boston Tea Party (December 16, 1773)",
+"Library of Congress - Tea Act of 1773"
+]
+},
+{
+id: 4,
+title: "🔒 Level 4: The Punitive Response (1774)",
+character: "a merchant in Boston facing economic ruin",
+characterIntro: "You are a merchant in Boston facing economic ruin. In retaliation for the Tea Party, Parliament has closed Boston Harbor entirely. No ships can enter or leave. Your warehouses are full of goods you cannot sell, and you cannot import new merchandise. British General Thomas Gage now governs Massachusetts, and town meetings have been severely restricted.",
+question: "In harsh retaliation for the Boston Tea Party, Parliament imposes a series of strict laws designed to punish Massachusetts and reassert control. What did the colonists widely call these acts, which closed Boston Harbor and severely limited self-governance?",
+options: [
+{
+text: "A) The Intolerable Acts (also known as the Coercive Acts by the British).",
+correct: true,
+explanation: "Correct! The colonial term 'Intolerable Acts' reflected the perceived tyranny of these 1774 laws, which united the colonies in opposition to British rule."
+},
+{
+text: "B) The Townshend Acts.",
+correct: false,
+explanation: "The Townshend Acts were earlier laws from 1767 that placed duties on imported goods like glass, lead, paper, and tea. Most were repealed by 1770, before the Tea Party occurred."
+},
+{
+text: "C) The Quebec Act.",
+correct: false,
+explanation: "The Quebec Act was a concurrent 1774 act extending Quebec's territory and religious freedoms. While colonists saw it as threatening, it was distinct from the acts specifically aimed at punishing Massachusetts."
+}
+],
+sources: [
+"National Archives - The Intolerable Acts (1774)",
+"Boston Port Act (March 31, 1774)"
+]
+},
+{
+id: 5,
+title: "⚔️ Level 5: The War Begins (1775)",
+character: "a farmer and Minuteman in rural Massachusetts",
+characterIntro: "You are a farmer and Minuteman in rural Massachusetts. It's the early morning of April 19, 1775. Paul Revere and other riders galloped through the countryside last night with urgent news: British troops are marching from Boston to seize colonial weapons and arrest Samuel Adams and John Hancock. You grabbed your musket, kissed your family goodbye, and rushed to the village green with your fellow militiamen.",
+question: "British troops march out of Boston to seize colonial military supplies and arrest Patriot leaders. You are quickly called to muster. Where do the first actual armed clashes of the American Revolution take place, signaling the start of the war?",
+options: [
+{
+text: "A) Bunker Hill (Breed's Hill), Massachusetts.",
+correct: false,
+explanation: "Bunker Hill was a major early battle that took place two months after the war began (June 17, 1775), proving colonial resolve but not marking the start of hostilities."
+},
+{
+text: "B) Lexington and Concord, Massachusetts.",
+correct: true,
+explanation: "Correct! Lexington and Concord on April 19, 1775, were the sites of the famous 'shot heard 'round the world,' marking the beginning of open military conflict between Britain and the American colonies."
+},
+{
+text: "C) Valley Forge, Pennsylvania.",
+correct: false,
+explanation: "Valley Forge was a crucial winter encampment for the Continental Army much later in the war (1777-1778), not a site of initial fighting."
+}
+],
+sources: [
+"National Park Service - Minute Man National Historical Park",
+"Library of Congress - Battles of Lexington and Concord (April 19, 1775)"
+]
+}
+]
+};
+
+// More lesson previews
+const lessonLibrary = [
+{
+id: 'american-revolution',
+title: '🗽 American Revolution',
+description: 'Experience the tensions and events that sparked the birth of a nation.',
+data: americanRevolutionLesson
+},
+{
+id: 'ancient-egypt',
+title: '🏛️ Ancient Civilizations',
+description: 'Become a worker, architect, or pharaoh in ancient Egypt.',
+data: null
+},
+{
+id: 'civil-rights',
+title: '✊ Civil Rights Movement',
+description: 'Walk alongside heroes who fought for equality and justice.',
+data: null
+},
+{
+id: 'space-race',
+title: '🚀 Space Race',
+description: 'Journey through the race to reach the stars during the Cold War.',
+data: null
+},
+{
+id: 'world-war-1',
+title: '⚔️ World War I',
+description: 'Experience the Great War that changed the world forever.',
+data: null
+},
+{
+id: 'world-war-2',
+title: '✈️ World War II',
+description: 'Make crucial decisions during the most significant conflict in history.',
+data: null
+}
+];
+
+function App() {
+const [currentView, setCurrentView] = useState('home');
+const [selectedLesson, setSelectedLesson] = useState(null);
+const [currentLevel, setCurrentLevel] = useState(0);
+const [score, setScore] = useState(0);
+const [selectedAnswer, setSelectedAnswer] = useState(null);
+const [showFeedback, setShowFeedback] = useState(false);
+const [aiTopic, setAiTopic] = useState('');
+const [aiContext, setAiContext] = useState('');
+const [aiOutput, setAiOutput] = useState('');
+const [apiKey, setApiKey] = useState('');
+const [isGenerating, setIsGenerating] = useState(false);
+const [parsedLesson, setParsedLesson] = useState(null);
+
+const startLesson = (lesson) => {
+if (lesson.data) {
+setSelectedLesson(lesson.data);
+setCurrentLevel(0);
+setScore(0);
+setSelectedAnswer(null);
+setShowFeedback(false);
+setCurrentView('lesson');
+} else {
+alert('This lesson is coming soon! Try "American Revolution"');
+}
+};
+
+const handleAnswerSelect = (optionIndex) => {
+if (showFeedback) return;
+
+const currentLevelData = selectedLesson.levels[currentLevel];
+const selectedOption = currentLevelData.options[optionIndex];
+
+setSelectedAnswer(optionIndex);
+setShowFeedback(true);
+
+if (selectedOption.correct) {
+setScore(score + 1);
+} else {
+setScore(score - 1);
+}
+};
+
+const handleNextLevel = () => {
+if (currentLevel < selectedLesson.levels.length - 1) {
+setCurrentLevel(currentLevel + 1);
+setSelectedAnswer(null);
+setShowFeedback(false);
+} else {
+setCurrentView('completion');
+}
+};
+
+const handleBackToHome = () => {
+setCurrentView('home');
+setSelectedLesson(null);
+setCurrentLevel(0);
+setScore(0);
+setSelectedAnswer(null);
+setShowFeedback(false);
+};
+
+const handleGenerateLesson = async () => {
+if (!aiTopic.trim()) {
+alert('Please enter a historical topic first!');
+return;
+}
+
+if (!apiKey.trim()) {
+alert('Please enter your Anthropic API key first!');
+return;
+}
+
+setIsGenerating(true);
+setAiOutput('');
+
+try {
+const response = await fetch('https://api.anthropic.com/v1/messages', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'x-api-key': apiKey,
+'anthropic-version': '2023-06-01'
+},
+body: JSON.stringify({
+model: 'claude-sonnet-4-20250514',
+max_tokens: 4000,
+messages: [{
+role: 'user',
+content: `You are an expert history educator creating interactive "choose your own adventure" lessons for middle school students (ages 11-13).
+
+Create a complete 5-level interactive history lesson about: "${aiTopic}"
+
+${aiContext ? `Additional context from teacher: ${aiContext}` : ''}
+
+For each of the 5 levels, you must provide:
+
+1. **Level Title** with an appropriate emoji (e.g., 🗽, ☕, 🌊, etc.)
+2. **Character Role**: Who the student is (e.g., "a Colonial Merchant in Philadelphia")
+3. **Character Introduction**: A detailed first-person narrative (3-4 sentences) setting the scene and explaining the student's situation
+4. **Historical Question**: A critical decision point or event
+5. **Three Answer Options**:
+- Option A, B, or C - ONE must be factually correct
+- The other TWO must be plausible but historically incorrect or misleading
+- Label which one is correct
+6. **Explanations**: For each option, explain why it's correct or why it's misleading
+7. **Primary Sources**: List 2-3 credible historical sources (Library of Congress, National Archives, museum collections, etc.)
+
+Format your response EXACTLY like this example:
+
+---
+**Level 1: [Emoji] [Title] ([Year])**
+
+**Character Role:** [role description]
+
+**Character Introduction:**
+[First-person narrative, 3-4 sentences setting the scene]
+
+**Question:**
+[The historical question/decision point]
+
+**Options:**
+A) [First option]
+B) [Second option]
+C) [Third option]
+
+**Correct Answer:** [A, B, or C]
+
+**Explanations:**
+- Option A: [Why it's correct/incorrect]
+- Option B: [Why it's correct/incorrect]
+- Option C: [Why it's correct/incorrect]
+
+**Primary Sources:**
+- [Source 1]
+- [Source 2]
+- [Source 3]
+
+---
+
+Repeat this exact format for all 5 levels, covering the major events/decisions in chronological order.
+
+Make sure:
+- Each level builds on the previous one chronologically
+- Character roles vary to show different perspectives
+- Questions focus on major turning points or decisions
+- Incorrect answers are educational (revealing common misconceptions)
+- All content is age-appropriate for middle schoolers
+- Primary sources are real and verifiable
+
+Begin generating the 5-level lesson now:`
+}]
+})
+});
+
+if (!response.ok) {
+const errorData = await response.json();
+throw new Error(errorData.error?.message || 'Failed to generate lesson');
+}
+
+const data = await response.json();
+const generatedContent = data.content[0].text;
+
+setAiOutput(generatedContent);
+setIsGenerating(false);
+
+} catch (error) {
+console.error('Error generating lesson:', error);
+setIsGenerating(false);
+alert(`Error: ${error.message}\n\nPlease check your API key and try again.`);
+}
+};
+
+const handleParseAndPlay = async () => {
+    if (!apiKey || !aiTopic) {
+        alert('Please enter both your API key and a historical topic!');
+        return;
+    }
+
+    setIsGenerating(true);
+    setParsedLesson(null);
+    setAiOutput('');
+
+    try {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01'
+            },
+            body: JSON.stringify({
+                model: 'claude-sonnet-4-20250514',
+                max_tokens: 4096,
+                messages: [{
+                    role: 'user',
+                    content: `Create an interactive 5-level historical adventure lesson about: "${aiTopic}"
+
+${aiContext ? `Additional context: ${aiContext}` : ''}
+
+Generate a JSON object that can be directly used as a lesson. Follow this EXACT structure:
+
+{
+  "title": "[Emoji] [Topic Name]",
+  "levels": [
+    {
+      "title": "[Level Title with Year/Date]",
+      "character": "[Character name/role]",
+      "characterIntro": "[First-person narrative introducing the scenario, 3-4 sentences]",
+      "question": "[The historical question or decision point]",
+      "options": [
+        {
+          "text": "[Option A text]",
+          "correct": true,
+          "explanation": "[Detailed explanation of why this is correct/incorrect]"
+        },
+        {
+          "text": "[Option B text]",
+          "correct": false,
+          "explanation": "[Detailed explanation]"
+        },
+        {
+          "text": "[Option C text]",
+          "correct": false,
+          "explanation": "[Detailed explanation]"
+        }
+      ],
+      "sources": [
+        "[Primary source 1]",
+        "[Primary source 2]",
+        "[Primary source 3]"
+      ]
+    }
+  ]
+}
+
+REQUIREMENTS:
+- Create exactly 5 levels
+- Each level must have exactly 3 options
+- Only ONE option per level should have "correct": true
+- Levels should progress chronologically through the historical event
+- Character roles should vary to show different perspectives
+- Questions should focus on key decisions or turning points
+- All content must be age-appropriate for ages 11-13
+- Sources should be real and verifiable
+- Make it immersive and educational
+
+Return ONLY the JSON object, no other text.`
+                }]
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error?.message || 'Failed to generate lesson');
+        }
+
+        const data = await response.json();
+        const generatedContent = data.content[0].text;
+        
+        // Try to parse the JSON
+        try {
+            // Remove markdown code blocks if present
+            let jsonContent = generatedContent.trim();
+            if (jsonContent.startsWith('```json')) {
+                jsonContent = jsonContent.replace(/```json\n?/g, '').replace(/```\n?$/g, '');
+            } else if (jsonContent.startsWith('```')) {
+                jsonContent = jsonContent.replace(/```\n?/g, '');
+            }
+            
+            const lessonData = JSON.parse(jsonContent);
+            setParsedLesson(lessonData);
+            setAiOutput('✅ Lesson successfully generated! Click "Play Generated Lesson" below to start.');
+        } catch (parseError) {
+            console.error('Parse error:', parseError);
+            setAiOutput('Generated content:\n\n' + generatedContent + '\n\n⚠️ Could not parse as playable lesson. The AI may need to try again.');
+        }
+        
+        setIsGenerating(false);
+
+    } catch (error) {
+        console.error('Error generating lesson:', error);
+        setIsGenerating(false);
+        alert(`Error: ${error.message}\n\nPlease check your API key and try again.`);
+    }
+};
+
+const handlePlayParsedLesson = () => {
+    if (parsedLesson) {
+        setSelectedLesson(parsedLesson);
+        setCurrentLevel(0);
+        setScore(0);
+        setSelectedAnswer(null);
+        setShowFeedback(false);
+        setCurrentView('lesson');
+    }
+};
+
+return (
+<div className="app-container">
+{currentView !== 'lesson' && currentView !== 'completion' && (
+<div className="header">
+<div className="wooden-sign">
+<h1>HISTORY QUEST</h1>
+<p>Embark on Your Historical Adventure</p>
+</div>
+</div>
+)}
+
+{currentView !== 'lesson' && currentView !== 'completion' && (
+<div className="nav-tabs">
+<button
+className={`nav-tab ${currentView === 'home' ? 'active' : ''}`}
+onClick={() => setCurrentView('home')}
+>
+📚 Lesson Library
+</button>
+<button
+className={`nav-tab ${currentView === 'ai-generator' ? 'active' : ''}`}
+onClick={() => setCurrentView('ai-generator')}
+>
+🤖 Create Your Own Adventure
+</button>
+</div>
+)}
+
+{currentView === 'home' && (
+<div className="content-card parchment-bg">
+<h2 style={{ marginBottom: '10px', fontSize: '2.2em', color: '#6b4423', fontFamily: "'Cinzel', serif", textAlign: 'center' }}>
+Choose Your Historical Adventure
+</h2>
+<p style={{ textAlign: 'center', fontSize: '1.1em', color: '#4a2f1a', marginBottom: '30px', fontFamily: "'Cinzel', serif", fontWeight: '600' }}>
+Select a quest and journey through time!
+</p>
+<div className="lesson-grid">
+{lessonLibrary.map(lesson => (
+<div
+key={lesson.id}
+className="lesson-card"
+onClick={() => startLesson(lesson)}
+>
+<h3>{lesson.title}</h3>
+<p>{lesson.description}</p>
+</div>
+))}
+</div>
+<div className="age-badge">Ages 11-13</div>
+</div>
+)}
+
+{currentView === 'lesson' && selectedLesson && (
+<>
+<div className="score-display">
+⭐ Score: {score}
+</div>
+
+<div className="content-card parchment-bg">
+<button className="back-btn" onClick={handleBackToHome}>
+← Back to Library
+</button>
+
+<div className="quiz-container">
+<div className="level-header">
+<h2>{selectedLesson.levels[currentLevel].title}</h2>
+<p>Level {currentLevel + 1} of {selectedLesson.levels.length}</p>
+</div>
+
+<div className="character-intro">
+<h3>🎭 Your Role:</h3>
+<p><strong>You are {selectedLesson.levels[currentLevel].character}.</strong></p>
+<p>{selectedLesson.levels[currentLevel].characterIntro}</p>
+</div>
+
+<div className="question-card">
+<h3>{selectedLesson.levels[currentLevel].question}</h3>
+
+<div className="answer-options">
+{selectedLesson.levels[currentLevel].options.map((option, index) => (
+<button
+key={index}
+className={`answer-btn ${
+showFeedback && selectedAnswer === index
+? option.correct ? 'correct' : 'incorrect'
+: ''
+}`}
+onClick={() => handleAnswerSelect(index)}
+disabled={showFeedback}
+>
+{option.text}
+</button>
+))}
+</div>
+
+{showFeedback && selectedAnswer !== null && (
+<>
+<div className={`feedback ${
+selectedLesson.levels[currentLevel].options[selectedAnswer].correct
+? 'correct'
+: 'incorrect'
+}`}>
+{selectedLesson.levels[currentLevel].options[selectedAnswer].correct
+? '✓ You are correct! +1 point'
+: '✗ Incorrect! -1 point'
+}
+</div>
+
+<div className="historical-context">
+<h4>📖 What Really Happened:</h4>
+<p>{selectedLesson.levels[currentLevel].options[selectedAnswer].explanation}</p>
+</div>
+
+<div className="sources-section">
+<h4>📚 Learn More From These Sources:</h4>
+<ul>
+{selectedLesson.levels[currentLevel].sources.map((source, i) => (
+<li key={i}>{source}</li>
+))}
+</ul>
+</div>
+
+<button className="next-btn" onClick={handleNextLevel}>
+{currentLevel < selectedLesson.levels.length - 1
+? 'Next Level →'
+: 'Complete Quest! →'
+}
+</button>
+</>
+)}
+</div>
+</div>
+</div>
+</>
+)}
+
+{currentView === 'completion' && (
+<div className="content-card parchment-bg">
+<div className="completion-card">
+<h2>🎉 Quest Complete!</h2>
+<p style={{ fontSize: '1.4em', margin: '20px 0', fontFamily: "'Cinzel', serif" }}>
+You've completed: {selectedLesson.title}
+</p>
+<div className="final-score">
+Final Score: {score}
+</div>
+<p style={{ fontSize: '1.2em', margin: '30px 0', lineHeight: '1.6' }}>
+{score >= 4
+? '🌟 Excellent work, History Hero! You have mastered this quest!'
+: score >= 2
+? '👍 Good adventure! Review the sources to become a master historian.'
+: '📖 Great start! Every explorer learns from the journey. Try again!'
+}
+</p>
+<button className="next-btn" onClick={handleBackToHome}>
+Choose Another Quest
+</button>
+</div>
+</div>
+)}
+
+{currentView === 'ai-generator' && (
+<div className="content-card parchment-bg">
+<div className="ai-generator">
+<h2 style={{ marginBottom: '20px', fontSize: '2.2em', color: '#6b4423', fontFamily: "'Cinzel', serif", textAlign: 'center' }}>
+🎮 Parse & Play - AI Lesson Creator
+</h2>
+<p style={{ marginBottom: '30px', fontSize: '1.1em', color: '#2c1810', textAlign: 'center' }}>
+Teachers: Type a historical topic and instantly create a playable adventure!
+</p>
+
+<div className="api-key-section">
+<h3>🔑 Step 1: Get Your API Key</h3>
+<p style={{ marginBottom: '15px', lineHeight: '1.6' }}>
+To use the AI lesson creator, you need an Anthropic API key:
+</p>
+<ol style={{ marginBottom: '15px', lineHeight: '1.8', paddingLeft: '20px' }}>
+<li>Visit <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer">console.anthropic.com</a></li>
+<li>Sign up or log in</li>
+<li>Create a new API key</li>
+<li>Paste it below</li>
+</ol>
+<div className="input-group">
+<label>Your Anthropic API Key:</label>
+<input
+type="password"
+placeholder="sk-ant-api03-..."
+value={apiKey}
+onChange={(e) => setApiKey(e.target.value)}
+/>
+<small style={{ color: '#666', marginTop: '5px', display: 'block' }}>
+Stored safely in your browser only
+</small>
+</div>
+</div>
+
+<h3 style={{ marginBottom: '15px', color: '#6b4423', fontFamily: "'Cinzel', serif" }}>📝 Step 2: Design Your Lesson</h3>
+
+<div className="input-group">
+<label>Historical Topic:</label>
+<input
+type="text"
+placeholder="e.g., The Fall of Rome, Women's Suffrage, Moon Landing"
+value={aiTopic}
+onChange={(e) => setAiTopic(e.target.value)}
+/>
+</div>
+
+<div className="input-group">
+<label>Additional Details (Optional):</label>
+<textarea
+placeholder="Add grade level, specific events to focus on, or learning objectives..."
+value={aiContext}
+onChange={(e) => setAiContext(e.target.value)}
+/>
+</div>
+
+<button
+className="generate-btn"
+onClick={handleParseAndPlay}
+disabled={isGenerating}
+>
+{isGenerating ? '⏳ Creating Your Quest...' : '🎮 Parse & Play - Generate Interactive Lesson'}
+</button>
+
+{isGenerating && (
+<div className="loading-spinner">
+<div className="spinner"></div>
+<p style={{ fontFamily: "'Cinzel', serif", fontSize: '1.1em' }}>Claude is crafting your historical adventure...</p>
+<p style={{ fontSize: '0.9em', color: '#666' }}>This takes 15-30 seconds</p>
+</div>
+)}
+
+{aiOutput && !isGenerating && (
+<div className="ai-output">
+<h3 style={{ marginBottom: '15px', color: '#6b4423', fontFamily: "'Cinzel', serif" }}>
+✅ Your Custom Lesson:
+</h3>
+<p style={{ marginBottom: '20px', fontSize: '1.1em', lineHeight: '1.6' }}>{aiOutput}</p>
+
+{parsedLesson && (
+<button 
+className="next-btn" 
+onClick={handlePlayParsedLesson}
+style={{ marginTop: '20px' }}
+>
+🎮 Play Generated Lesson →
+</button>
+)}
+</div>
+)}
+
+<div className="info-box">
+<h4>💡 How Parse & Play Works:</h4>
+<ol>
+<li>Get a free API key from Anthropic</li>
+<li>Enter your historical topic (e.g., "The French Revolution", "Ancient Egypt")</li>
+<li>Add optional details like grade level or specific focus</li>
+<li>Click "Parse & Play" to generate an interactive 5-level adventure</li>
+<li>Play the lesson immediately - it's fully interactive with 3 questions per level!</li>
+<li>Students earn points and get detailed explanations for each answer</li>
+</ol>
+<p style={{ marginTop: '15px', fontStyle: 'italic', color: '#666' }}>
+<strong>Parse & Play Feature:</strong> Automatically converts any historical topic into a playable adventure with multiple choice questions, character roles, and primary sources. Perfect for teachers creating engaging, immersive lessons in seconds!
+</p>
+</div>
+</div>
+</div>
+)}
+</div>
+);
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
